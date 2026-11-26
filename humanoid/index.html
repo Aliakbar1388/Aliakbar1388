@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="آریا (ARIA) — ربات انسان‌نمای تحقیقاتی آزمایشگاه رباتیک و هوش مصنوعی؛ مدل سه‌بعدی تعاملی و سند طراحی مهندسی کامل به زبان فارسی">
+<title>آریا | ARIA — ربات انسان‌نمای تحقیقاتی</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2246%22 fill=%22%2300e5ff%22/><text x=%2250%22 y=%2268%22 font-size=%2252%22 text-anchor=%22middle%22 fill=%22%23071018%22 font-family=%22sans-serif%22 font-weight=%22bold%22>A</text></svg>">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{ "imports": {
+    "three": "./vendor/three.module.js",
+    "three/addons/": "./vendor/addons/"
+} }
+</script>
+<script src="vendor/marked/marked.min.js" defer></script>
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 48 48" width="40" height="40"><circle cx="24" cy="24" r="22" fill="none" stroke="#00e5ff" stroke-width="2.4" opacity=".5"/><circle cx="24" cy="24" r="13" fill="none" stroke="#00e5ff" stroke-width="2.4"/><circle cx="24" cy="24" r="5.5" fill="#00e5ff"/></svg>
+    </div>
+    <div class="brand-text">
+      <h1>آریا <span class="latin">ARIA</span></h1>
+      <p>ربات انسان‌نمای تحقیقاتی · آزمایشگاه رباتیک و هوش مصنوعی</p>
+    </div>
+  </div>
+
+  <nav class="tabs" role="tablist" aria-label="بخش‌های پروژه">
+    <button class="tab active" id="tab-viewer" role="tab" aria-selected="true" aria-controls="panel-viewer">نمایش سه‌بعدی</button>
+    <button class="tab" id="tab-doc" role="tab" aria-selected="false" aria-controls="panel-doc">سند طراحی مهندسی</button>
+    <button class="tab" id="tab-about" role="tab" aria-selected="false" aria-controls="panel-about">دربارهٔ پروژه</button>
+  </nav>
+</header>
+
+<main class="workspace">
+
+  <!-- ═══════════ پنل نمایش سه‌بعدی ═══════════ -->
+  <section class="panel panel-viewer active" id="panel-viewer" role="tabpanel" aria-labelledby="tab-viewer">
+    <div class="viewer-stage" id="stage" aria-label="نمایشگر سه‌بعدی ربات آریا">
+      <div class="stage-badges">
+        <span class="badge"><i>۳۸</i> درجه آزادی</span>
+        <span class="badge"><i>۱۷۲</i> سانتی‌متر</span>
+        <span class="badge"><i>۵۸</i> کیلوگرم</span>
+        <span class="badge badge-live"><span class="pulse"></span>شبیه‌سازی تعاملی</span>
+      </div>
+
+      <aside class="control-card" aria-label="کنترل‌های نمایش">
+        <div class="control-scroll">
+
+          <div class="ctl-group">
+            <h2>دوربین</h2>
+            <div class="btn-row" id="cameraButtons">
+              <button data-cam="full" class="chip active">تمام‌نما</button>
+              <button data-cam="face" class="chip">چهره</button>
+              <button data-cam="side" class="chip">نیم‌رخ</button>
+              <button data-cam="top" class="chip">از بالا</button>
+            </div>
+          </div>
+
+          <div class="ctl-group">
+            <h2>نمایش</h2>
+            <label class="switch-row">چرخش خودکار دوربین
+              <input type="checkbox" id="autoRotate" class="switch">
+              <span class="track" aria-hidden="true"></span>
+            </label>
+            <label class="switch-row">نمای وایرفریم
+              <input type="checkbox" id="wireframe" class="switch">
+              <span class="track" aria-hidden="true"></span>
+            </label>
+            <label class="range-row" for="explode">
+              <span>نمای انفجاری قطعات <b id="explodeVal">۰٪</b></span>
+              <input type="range" id="explode" min="0" max="100" value="0" step="1">
+            </label>
+          </div>
+
+          <div class="ctl-group">
+            <h2>حالت‌های آماده</h2>
+            <div class="btn-row" id="poseButtons">
+              <button data-pose="stand" class="chip active">ایستادن</button>
+              <button data-pose="wave" class="chip">دست تکان دادن</button>
+              <button data-pose="handshake" class="chip">دست دادن</button>
+              <button data-pose="bow" class="chip">تعظیم</button>
+              <button data-pose="sit" class="chip">نشستن</button>
+              <button data-pose="walk" class="chip chip-accent" id="walkToggle">▶ راه رفتن</button>
+            </div>
+          </div>
+
+          <div class="ctl-group">
+            <h2>مفصل‌ها <small>(درجه)</small></h2>
+            <div id="jointSliders" class="sliders"></div>
+          </div>
+
+          <p class="hint">مقیاس مدل ۱:۱ است (هر واحد = یک متر). برای چرخش: درگ؛ برای زوم: اسکرول یا دو انگشت.</p>
+        </div>
+      </aside>
+
+      <div class="stage-footer">
+        <span>کشیدن: چرخش دید · اسکرول: بزرگ‌نمایی · در موبایل: تک‌انگشت / دو انگشت</span>
+        <a class="doc-link" href="#" id="openDocFromViewer">مطالعهٔ سند طراحی کامل ←</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ پنل سند طراحی ═══════════ -->
+  <section class="panel panel-doc" id="panel-doc" role="tabpanel" aria-labelledby="tab-doc" hidden>
+    <div class="doc-shell">
+      <div class="doc-toolbar">
+        <div>
+          <h2>سند طراحی مهندسی — ربات انسان‌نمای «آریا»</h2>
+          <p>نسخهٔ ۱٫۰ · آذر ۱۴۰۵ · حدود ۱۲ بخش تخصصی: مکانیک، الکترونیک، کنترل، نرم‌افزار، ایمنی، هزینه و زمان‌بندی</p>
+        </div>
+        <a class="download-btn" href="docs/design-fa.md" download="ARIA-humanoid-design-fa.md">⬇ دانلود سند (Markdown)</a>
+      </div>
+      <article id="docContent" class="doc-content" tabindex="0">
+        <p class="doc-loading">در حال بارگذاری سند…</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ═══════════ پنل درباره ═══════════ -->
+  <section class="panel panel-about" id="panel-about" role="tabpanel" aria-labelledby="tab-about" hidden>
+    <div class="about-scroll">
+      <div class="about-hero">
+        <img src="assets/aria-hero.jpg" alt="کانسپت‌آرت ربات انسان‌نمای آریا در آزمایشگاه رباتیک و هوش مصنوعی">
+        <div class="about-hero-overlay">
+          <span class="kicker">پروژهٔ پژوهشی · ۱۴۰۵</span>
+          <h2>«آریا» — از اسکچ تا آزمایشگاه</h2>
+          <p>ربات انسان‌نمای تمام‌قد با هدف ساخت یک سکوی پژوهشی باز برای توسعهٔ راه رفتن دوپایی، کنترل کل‌بدن و هوش مصنوعی تجسم‌یافته به زبان فارسی.</p>
+        </div>
+      </div>
+
+      <div class="feature-grid">
+        <div class="feature"><span class="f-num">۳۸</span><h3>درجه آزادی</h3><p>هارمونیک درایو با لقی کمتر از ۱ دقیقهٔ قوسی در مفاصل لگن، زانو و مچ پا</p></div>
+        <div class="feature"><span class="f-num">۱kHz</span><h3>کنترل بلادرنگ</h3><p>حلقهٔ کنترل کل‌بدن روی EtherCAT با PREEMPT_RT و کنترل پیش‌بین ZMP</p></div>
+        <div class="feature"><span class="f-num">RTL</span><h3>تعامل فارسی</h3><p>گفت‌وگوی فارسی با Whisper (ASR) + LLM و صدای TTS محلی</p></div>
+        <div class="feature"><span class="f-num">۲h</span><h3>کارکرد با یک شارژ</h3><p>باتری ۴۸ ولت / ۱٫۹۲ kWh با BMS هوشمند و توقف ایمن STO</p></div>
+      </div>
+
+      <div class="about-cols">
+        <div class="about-block">
+          <h3>معماری در یک نگاه</h3>
+          <ul class="clean-list">
+            <li><b>لایهٔ ۴:</b> هوش و تعامل — LLM، گفت‌وگوی فارسی، بینایی (Jetson AGX Orin)</li>
+            <li><b>لایهٔ ۳:</b> تصمیم و ادراک — SLAM، تشخیص اشیا (RTAB-Map + YOLO-class)</li>
+            <li><b>لایهٔ ۲:</b> کنترل کل‌بدن — WBC/MPC، مدل پاندول معکوس خطی ۳D-LIPM</li>
+            <li><b>لایهٔ ۱:</b> کنترل مفصل — حلقهٔ جریان ۸kHz روی درایوهای EtherCAT</li>
+          </ul>
+        </div>
+        <div class="about-block">
+          <h3>مشخصات کلیدی</h3>
+          <table class="spec-table">
+            <tbody>
+              <tr><th>قد / وزن</th><td>۱۷۲ سانتی‌متر / ۵۸ کیلوگرم</td></tr>
+              <tr><th>بار مفید</th><td>۸ کیلوگرم (دو دست)</td></tr>
+              <tr><th>سرعت راه رفتن</th><td>تا ۱٫۲ m/s</td></tr>
+              <tr><th>محاسبات</th><td>Jetson AGX Orin 64GB + IPC بلادرنگ</td></tr>
+              <tr><th>ارتباط کنترل</th><td>EtherCAT · CAN-FD · گیگابیت</td></tr>
+              <tr><th>نرم‌افزار</th><td>ROS 2 Humble · Pinocchio · Gazebo/MuJoCo</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="about-block">
+        <h3>محتوای این مخزن</h3>
+        <p class="mono-block" dir="ltr">humanoid/<br>├── index.html&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;→ نمایشگر سه‌بعدی تعاملی (Three.js)<br>├── js/robot.js&nbsp;&nbsp;&nbsp;&nbsp;→ مدل پارامتریک ۳۸ محوره + انیمیشن راه رفتن<br>├── docs/design-fa.md → سند کامل طراحی مهندسی (فارسی)<br>├── assets/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;→ کانسپت‌آرت ربات آریا<br>└── vendor/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;→ Three.js، marked و فونت وزیرمتن (آفلاین)</p>
+        <p class="run-note">برای اجرا: <code dir="ltr">python3 -m http.server 8080 -d humanoid</code> و سپس باز کردن <code dir="ltr">http://localhost:8080</code></p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <span>پروژهٔ «آریا» — سکوی پژوهشی باز برای رباتیک انسان‌نما</span>
+  <span class="latin">ARIA · Advanced Research &amp; Intelligence Agent · 1405</span>
+</footer>
+
+</body>
+</html>
