@@ -1,0 +1,6 @@
+.venv/
+.build/
+__pycache__/
+*.pyc
+node_modules/
+tools/render/node_modules/

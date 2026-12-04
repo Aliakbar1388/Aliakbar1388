@@ -1,0 +1,1 @@
+{"name":"render","private":true,"dependencies":{"@napi-rs/canvas":"^0.1.65"}}
