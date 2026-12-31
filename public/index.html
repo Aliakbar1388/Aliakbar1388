@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تست‌گر پیشرفته کانفیگ V2Ray | آماده برای v2rayNG</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="header-title">
+        <div class="logo">⚡</div>
+        <div>
+          <h1>تست‌گر پیشرفته کانفیگ V2Ray</h1>
+          <p class="subtitle">مدیریت لینک‌های گیت‌هاب، تست پینگ و رتبه‌بندی برای سایت هدف و خروجی مستقیم برای v2rayNG</p>
+        </div>
+      </div>
+      <div class="header-badge" id="serverStatus">متصل به سرور تست</div>
+    </header>
+
+    <!-- Subscription / GitHub URLs Section -->
+    <section class="card subs-section">
+      <div class="section-header">
+        <h2>۱. لینک‌های اشتراک و گیت‌هاب (ذخیره خودکار)</h2>
+        <button class="btn btn-primary" id="fetchAllSubsBtn">🔄 بروزرسانی و دریافت کانفیگ‌ها</button>
+      </div>
+      <div class="sub-input-row">
+        <input
+          type="url"
+          id="subUrlInput"
+          dir="ltr"
+          placeholder="لینک خام گیت‌هاب یا سابسکریپشن را وارد کنید (مثلاً https://raw.githubusercontent.com/...)"
+        />
+        <button class="btn btn-secondary" id="addSubBtn">➕ افزودن لینک</button>
+      </div>
+      <div class="subs-list" id="subsList"></div>
+    </section>
+
+    <!-- Config Input & Target Site Section -->
+    <section class="card input-section">
+      <div class="section-header">
+        <h2>۲. کانفیگ‌ها و سایت هدف</h2>
+        <div class="btn-group">
+          <label class="btn btn-secondary file-btn">
+            📁 بارگذاری فایل (.txt)
+            <input type="file" id="fileInput" accept=".txt,.conf,.list" hidden />
+          </label>
+          <button class="btn btn-secondary" id="sampleBtn">✨ نمونه تست</button>
+          <button class="btn btn-ghost" id="clearBtn">🗑 پاک کردن</button>
+        </div>
+      </div>
+
+      <div class="target-row">
+        <label for="targetSiteInput">🌐 سایت هدف (اختیاری - برای رتبه‌بندی بهترین کانفیگ):</label>
+        <input
+          type="text"
+          id="targetSiteInput"
+          dir="ltr"
+          placeholder="مثلاً: https://youtube.com یا https://chatgpt.com"
+        />
+        <span class="target-status" id="targetStatus"></span>
+      </div>
+
+      <textarea
+        id="configInput"
+        rows="6"
+        dir="ltr"
+        placeholder="کانفیگ‌های خود را اینجا پیست کنید یا از بخش بالا از گیت‌هاب دریافت کنید (vless:// , vmess:// , trojan:// , ss://)..."
+      ></textarea>
+
+      <div class="controls-row">
+        <div class="settings-group">
+          <label>
+            تست همزمان:
+            <select id="concurrencySelect">
+              <option value="5">۵ همزمان</option>
+              <option value="10" selected>۱۰ همزمان</option>
+              <option value="20">۲۰ همزمان</option>
+            </select>
+          </label>
+          <label>
+            تایم‌اوت:
+            <select id="timeoutSelect">
+              <option value="2500">۲.۵ ثانیه</option>
+              <option value="4000" selected>۴ ثانیه</option>
+              <option value="6000">۶ ثانیه</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="action-buttons">
+          <button class="btn btn-primary" id="parseAndTestBtn">🚀 تحلیل و شروع تست</button>
+          <button class="btn btn-danger" id="stopBtn" disabled>⏹ توقف</button>
+        </div>
+      </div>
+
+      <div class="progress-wrap" id="progressWrap" style="display: none;">
+        <div class="progress-info">
+          <span id="progressText">در حال تست...</span>
+          <span id="progressPercent">0%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats-grid" id="statsSection" style="display: none;">
+      <div class="stat-card">
+        <div class="stat-label">کل کانفیگ‌ها</div>
+        <div class="stat-value" id="statTotal">0</div>
+      </div>
+      <div class="stat-card stat-success">
+        <div class="stat-label">سالم (قابل استفاده)</div>
+        <div class="stat-value" id="statWorking">0</div>
+      </div>
+      <div class="stat-card stat-fail">
+        <div class="stat-label">خراب / تایم‌اوت</div>
+        <div class="stat-value" id="statFailed">0</div>
+      </div>
+      <div class="stat-card stat-info">
+        <div class="stat-label">بهترین پینگ</div>
+        <div class="stat-value" id="statBestPing">-</div>
+      </div>
+    </section>
+
+    <section class="card results-section" id="resultsSection" style="display: none;">
+      <div class="results-toolbar">
+        <div class="filter-tabs">
+          <button class="tab active" data-filter="all">همه</button>
+          <button class="tab" data-filter="working">فقط سالم‌ها</button>
+          <button class="tab" data-filter="failed">خراب‌ها</button>
+        </div>
+
+        <div class="export-group">
+          <select id="sortSelect" class="sort-select">
+            <option value="score">مرتب‌سازی: بهترین برای سایت هدف / پینگ</option>
+            <option value="ping">مرتب‌سازی: کمترین پینگ TCP</option>
+            <option value="protocol">مرتب‌سازی: پروتکل</option>
+            <option value="name">مرتب‌سازی: نام</option>
+          </select>
+          <button class="btn btn-success" id="copyWorkingBtn">📋 کپی سالم‌ها برای v2rayNG</button>
+          <button class="btn btn-secondary" id="downloadWorkingBtn">⬇ دانلود .txt</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="results-table">
+          <thead>
+            <tr>
+              <th>رتبه</th>
+              <th>وضعیت</th>
+              <th>نام کانفیگ</th>
+              <th>پروتکل</th>
+              <th>سرور و پورت</th>
+              <th>پینگ TCP</th>
+              <th>تست TLS</th>
+              <th>عملیات</th>
+            </tr>
+          </thead>
+          <tbody id="resultsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
